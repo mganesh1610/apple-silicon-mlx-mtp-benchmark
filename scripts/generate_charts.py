@@ -186,15 +186,17 @@ def build_linkedin_html(data: dict) -> str:
     lc = data["long_context_compression"]["backends"]
     cmp_ = data["long_context_compression"]["comparisons"]
     sh = data["paired_short_handoffs"]
-    ab = data["mtp_ablation_short_prompts"]
-    hw = data["hardware"]
 
     mlx = lc["mlx_4bit_mtp"]
     gm = lc["gguf_q4_k_m_mtp"]
     gd = lc["gguf_q4_k_m_dflash2"]
 
     def pct(val: float, maximum: float) -> str:
-        return f"{min(100.0, max(4.0, (val / maximum) * 100.0)):.1f}%"
+        return f"{min(100.0, max(8.0, (val / maximum) * 100.0)):.1f}%"
+
+    def fmt_min_sec(sec: float) -> str:
+        total = round(sec)
+        return f"{total // 60}m {total % 60:02d}s"
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -203,266 +205,239 @@ def build_linkedin_html(data: dict) -> str:
 <style>
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   html, body {{
-    width: 1200px;
-    height: 1296px;
+    width: 1080px;
+    height: 1350px;
     overflow: hidden;
-    background: linear-gradient(155deg, #070B14 0%, #0E172A 55%, #091322 100%);
+    background: radial-gradient(circle at 12% 8%, #112240 0%, #0A101E 48%, #070B14 100%);
     color: #F8FAFC;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
   }}
   .canvas {{
-    width: 1200px;
-    height: 1296px;
-    padding: 40px 48px 30px 48px;
+    width: 1080px;
+    height: 1350px;
+    padding: 52px 56px 44px 56px;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    justify-content: space-between;
   }}
-  .badge {{
+  .kicker {{
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    background: rgba(56, 189, 248, 0.12);
-    border: 1px solid rgba(56, 189, 248, 0.35);
+    gap: 10px;
+    background: rgba(34, 211, 238, 0.12);
+    border: 1px solid rgba(34, 211, 238, 0.35);
     color: #38BDF8;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    padding: 7px 14px;
+    padding: 9px 18px;
     border-radius: 999px;
     width: fit-content;
   }}
-  .dot {{
-    width: 8px;
-    height: 8px;
+  .kicker-dot {{
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
     background: #10B981;
   }}
   h1 {{
-    margin-top: 12px;
-    font-size: 38px;
-    line-height: 1.15;
+    margin-top: 20px;
+    font-size: 50px;
+    line-height: 1.1;
     font-weight: 800;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.028em;
     color: #FFFFFF;
   }}
+  h1 .hl {{
+    background: linear-gradient(90deg, #34D399, #22D3EE);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }}
   .subtitle {{
-    margin-top: 8px;
-    font-size: 17px;
-    color: #94A3B8;
-    line-height: 1.4;
-  }}
-  .kpis {{
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
-  }}
-  .kpi {{
-    background: rgba(17, 26, 46, 0.92);
-    border: 1px solid #1E293B;
-    border-radius: 16px;
-    padding: 18px 20px;
-    position: relative;
-    overflow: hidden;
-  }}
-  .kpi::before {{
-    content: "";
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 3px;
-    background: var(--accent);
-  }}
-  .kpi-num {{
-    font-size: 36px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: var(--accent);
-    line-height: 1.1;
-  }}
-  .kpi-label {{
-    margin-top: 6px;
-    font-size: 15px;
-    font-weight: 700;
-    color: #F1F5F9;
-  }}
-  .kpi-sub {{
-    margin-top: 4px;
-    font-size: 13px;
-    color: #94A3B8;
-  }}
-  .card {{
-    background: rgba(17, 26, 46, 0.88);
-    border: 1px solid #1E293B;
-    border-radius: 18px;
-    padding: 22px 24px;
-  }}
-  .card-head {{
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 18px;
-  }}
-  .card-title {{
+    margin-top: 14px;
     font-size: 20px;
-    font-weight: 800;
-    color: #F8FAFC;
-  }}
-  .card-meta {{
-    font-size: 13px;
+    line-height: 1.4;
     color: #94A3B8;
     font-weight: 500;
   }}
-  .three-col {{
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 22px;
+  .hero-card {{
+    background: rgba(15, 23, 42, 0.88);
+    border: 1.5px solid #1E293B;
+    border-radius: 24px;
+    padding: 32px 34px 28px 34px;
   }}
-  .mini-panel {{
-    background: rgba(11, 18, 32, 0.72);
-    border: 1px solid #1E293B;
-    border-radius: 14px;
-    padding: 16px 18px;
-  }}
-  .mini-title {{
-    font-size: 15px;
-    font-weight: 700;
-    color: #E2E8F0;
-    margin-bottom: 3px;
-  }}
-  .mini-hint {{
-    font-size: 12px;
-    color: #64748B;
-    margin-bottom: 14px;
-  }}
-  .bar-group {{
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }}
-  .bar-meta {{
+  .hero-top {{
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    margin-bottom: 6px;
+    margin-bottom: 28px;
   }}
-  .bar-name {{
-    font-size: 13px;
-    font-weight: 600;
-    color: #CBD5E1;
-  }}
-  .bar-val {{
-    font-size: 14px;
+  .hero-title {{
+    font-size: 24px;
     font-weight: 800;
+    color: #F8FAFC;
   }}
-  .bar-track {{
+  .hero-hint {{
+    font-size: 15px;
+    font-weight: 600;
+    color: #38BDF8;
+  }}
+  .bars {{
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }}
+  .bar-row {{
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }}
+  .row-head {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }}
+  .row-left {{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }}
+  .row-name {{
+    font-size: 22px;
+    font-weight: 800;
+    color: #F8FAFC;
+  }}
+  .badge {{
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 5px 12px;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }}
+  .badge-win {{
+    background: rgba(16, 185, 129, 0.16);
+    color: #34D399;
+    border: 1px solid rgba(16, 185, 129, 0.45);
+  }}
+  .badge-slow {{
+    background: rgba(249, 115, 22, 0.16);
+    color: #FB923C;
+    border: 1px solid rgba(249, 115, 22, 0.45);
+  }}
+  .row-time {{
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }}
+  .row-time span {{
+    font-size: 16px;
+    font-weight: 600;
+    color: #94A3B8;
+    margin-left: 4px;
+  }}
+  .track {{
     width: 100%;
-    height: 12px;
+    height: 26px;
     border-radius: 999px;
     background: #1E293B;
     overflow: hidden;
   }}
-  .bar-fill {{
+  .fill {{
     height: 100%;
     border-radius: 999px;
   }}
-  .bar-tag {{
-    margin-top: 4px;
-    font-size: 11.5px;
+  .row-desc {{
+    font-size: 15.5px;
     color: #94A3B8;
+    line-height: 1.35;
   }}
-  .footnote {{
-    margin-top: 14px;
-    padding-top: 12px;
-    border-top: 1px solid #1E293B;
-    font-size: 13px;
-    color: #94A3B8;
-    display: flex;
-    justify-content: space-between;
-  }}
-  .two-col {{
-    display: grid;
-    grid-template-columns: 1.08fr 0.92fr;
-    gap: 20px;
-  }}
-  .pill {{
-    display: inline-block;
-    font-size: 11px;
+  .row-desc strong {{
+    color: #E2E8F0;
     font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 999px;
-    margin-left: 6px;
-    vertical-align: middle;
   }}
-  .pill-win {{ background: rgba(16, 185, 129, 0.16); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.35); }}
-  .pill-warn {{ background: rgba(249, 115, 22, 0.16); color: #FB923C; border: 1px solid rgba(249, 115, 22, 0.35); }}
-  .mem-bar {{
-    display: flex;
-    width: 100%;
-    height: 22px;
-    border-radius: 8px;
-    overflow: hidden;
-    background: #1E293B;
-    margin-top: 10px;
-    margin-bottom: 10px;
+  .insight-strip {{
+    margin-top: 28px;
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-left: 4px solid #22D3EE;
+    border-radius: 14px;
+    padding: 16px 20px;
+    font-size: 16.5px;
+    line-height: 1.45;
+    color: #E2E8F0;
   }}
-  .mem-legend {{
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    color: #CBD5E1;
+  .insight-strip strong {{
+    color: #38BDF8;
   }}
-  .swatch {{
-    display: inline-block;
-    width: 9px;
-    height: 9px;
-    border-radius: 2px;
-    margin-right: 5px;
-  }}
-  .takeaways {{
+  .tiles {{
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
+    gap: 20px;
   }}
-  .takeaway {{
-    background: rgba(15, 23, 42, 0.9);
-    border: 1px solid #1E293B;
-    border-radius: 14px;
-    padding: 15px 17px;
+  .tile {{
+    background: rgba(15, 23, 42, 0.88);
+    border: 1.5px solid #1E293B;
+    border-radius: 20px;
+    padding: 24px 22px;
+    position: relative;
+    overflow: hidden;
   }}
-  .takeaway-kicker {{
-    font-size: 12px;
+  .tile::before {{
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--accent);
+  }}
+  .tile-num {{
+    font-size: 40px;
     font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #38BDF8;
-    margin-bottom: 5px;
+    letter-spacing: -0.025em;
+    color: var(--accent);
+    line-height: 1.05;
   }}
-  .takeaway-text {{
-    font-size: 13.5px;
+  .tile-title {{
+    margin-top: 10px;
+    font-size: 18px;
+    font-weight: 800;
+    color: #F8FAFC;
+  }}
+  .tile-text {{
+    margin-top: 8px;
+    font-size: 14.5px;
     line-height: 1.42;
-    color: #CBD5E1;
+    color: #94A3B8;
   }}
   .footer {{
-    margin-top: auto;
-    padding-top: 12px;
+    padding-top: 18px;
     border-top: 1px solid #1E293B;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 16px;
-    font-size: 12px;
-    color: #64748B;
   }}
-  .footer strong {{
-    color: #94A3B8;
-    font-weight: 600;
-  }}
-  .footer-repo {{
-    white-space: nowrap;
-    color: #94A3B8;
+  .author {{
+    font-size: 16px;
     font-weight: 700;
+    color: #F1F5F9;
+  }}
+  .author span {{
+    color: #64748B;
+    font-weight: 500;
+    margin-left: 8px;
+  }}
+  .repo {{
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #38BDF8;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    padding: 7px 14px;
+    border-radius: 999px;
   }}
 </style>
 </head>
@@ -470,189 +445,92 @@ def build_linkedin_html(data: dict) -> str:
 <div class="canvas">
   <!-- Header -->
   <div>
-    <div class="badge"><span class="dot"></span>Apple Silicon Systems Benchmark &middot; {hw["machine"]} &middot; {hw["gpu_cores"]}-Core GPU &middot; {hw["unified_memory_gib"]} GiB ({hw["memory_bandwidth_gb_s"]} GB/s)</div>
-    <h1>MLX + MTP vs. llama.cpp on Real Agent Workloads</h1>
-    <p class="subtitle">Controlled comparison on a 27B 4-bit Qwen3.8 VLM using the exact same SHA-256 verified 173-turn context-compression prompt (12,545 input tokens) + 5 paired greedy handoffs.</p>
+    <div class="kicker"><span class="kicker-dot"></span>AI Systems Engineering &middot; Apple M5 Pro (48 GB)</div>
+    <h1>How I Cut Local AI Agent<br/>Latency by <span class="hl">Up to 55%</span></h1>
+    <p class="subtitle">Head-to-head benchmark of 3 local setups running the exact same 173-turn AI agent workload (27B multimodal model, 12.5K input tokens).</p>
   </div>
 
-  <!-- KPI Row -->
-  <div class="kpis">
-    <div class="kpi" style="--accent: #22D3EE;">
-      <div class="kpi-num">{cmp_["mlx_vs_gguf_mtp_prefill_speedup_x"]:.2f}&times;</div>
-      <div class="kpi-label">Faster Prefill (TTFT)</div>
-      <div class="kpi-sub">{mlx["prefill_tok_s"]:.1f} vs. {gm["prefill_tok_s"]:.1f} tok/s ({mlx["prompt_eval_seconds"]:.1f}s vs. {gm["prompt_eval_seconds"]:.1f}s)</div>
+  <!-- Hero Single Chart -->
+  <div class="hero-card">
+    <div class="hero-top">
+      <div class="hero-title">Total Time to Complete the Agent Task</div>
+      <div class="hero-hint">Shorter bar = faster &amp; better</div>
     </div>
-    <div class="kpi" style="--accent: #10B981;">
-      <div class="kpi-num">{mlx["draft_acceptance_pct"]:.1f}%</div>
-      <div class="kpi-label">MTP Speculative Acceptance</div>
-      <div class="kpi-sub">{mlx["draft_tokens_accepted"]:,} / {mlx["draft_tokens"]:,} drafted tokens accepted</div>
-    </div>
-    <div class="kpi" style="--accent: #38BDF8;">
-      <div class="kpi-num">&minus;{cmp_["mlx_vs_gguf_mtp_wall_saved_pct"]:.1f}% / &minus;{cmp_["mlx_vs_gguf_dflash2_wall_saved_pct"]:.1f}%</div>
-      <div class="kpi-label">End-to-End Wall Time Saved</div>
-      <div class="kpi-sub">{mlx["wall_seconds"]:.1f}s vs. {gm["wall_seconds"]:.1f}s (GGUF+MTP) &amp; {gd["wall_seconds"]:.1f}s (DFlash2)</div>
-    </div>
-  </div>
 
-  <!-- Panel 1: Long Agent Compression -->
-  <div class="card">
-    <div class="card-head">
-      <div class="card-title">1. Long Agent Context Compression</div>
-      <div class="card-meta">12,545 in &rarr; 7.9K&ndash;9.5K out &middot; Empty cache &middot; Factual recall &amp; 57 ledger IDs verified</div>
-    </div>
-    <div class="three-col">
-      <!-- Wall Time -->
-      <div class="mini-panel">
-        <div class="mini-title">Total Wall Time</div>
-        <div class="mini-hint">Lower is better</div>
-        <div class="bar-group">
-          <div>
-            <div class="bar-meta"><span class="bar-name">MLX 4-bit + MTP</span><span class="bar-val" style="color:#10B981;">{mlx["wall_seconds"]:.1f}s</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:{pct(mlx["wall_seconds"], 750)}; background:linear-gradient(90deg,#10B981,#22D3EE);"></div></div>
-            <div class="bar-tag">5m 21s <span class="pill pill-win">FASTEST</span></div>
+    <div class="bars">
+      <!-- Winner -->
+      <div class="bar-row">
+        <div class="row-head">
+          <div class="row-left">
+            <span class="row-name">MLX 4-bit + Native MTP</span>
+            <span class="badge badge-win">Fastest &middot; &minus;{cmp_["mlx_vs_gguf_mtp_wall_saved_pct"]:.0f}% to &minus;{cmp_["mlx_vs_gguf_dflash2_wall_saved_pct"]:.0f}%</span>
           </div>
-          <div>
-            <div class="bar-meta"><span class="bar-name">GGUF + MTP</span><span class="bar-val" style="color:#60A5FA;">{gm["wall_seconds"]:.1f}s</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:{pct(gm["wall_seconds"], 750)}; background:#60A5FA;"></div></div>
-            <div class="bar-tag">7m 15s (llama.cpp b11671)</div>
-          </div>
-          <div>
-            <div class="bar-meta"><span class="bar-name">GGUF + DFlash2</span><span class="bar-val" style="color:#FB923C;">{gd["wall_seconds"]:.1f}s</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:{pct(gd["wall_seconds"], 750)}; background:#F97316;"></div></div>
-            <div class="bar-tag">11m 56s <span class="pill pill-warn">2.23&times; SLOWER</span></div>
-          </div>
+          <div class="row-time" style="color:#34D399;">{fmt_min_sec(mlx["wall_seconds"])} <span>({mlx["wall_seconds"]:.0f}s)</span></div>
         </div>
+        <div class="track">
+          <div class="fill" style="width:{pct(mlx["wall_seconds"], 740)}; background:linear-gradient(90deg,#10B981,#22D3EE);"></div>
+        </div>
+        <div class="row-desc">Reads long context <strong>{cmp_["mlx_vs_gguf_mtp_prefill_speedup_x"]:.1f}&times; faster</strong> ({mlx["prefill_tok_s"]:.0f} tok/s) &middot; Wins short handoffs too (<strong>{sh["mlx_4bit_mtp"]["median_wall_seconds"]:.1f}s</strong> median) &middot; <strong>{mlx["peak_memory_gb"]:.1f} GB</strong> peak RAM</div>
       </div>
 
-      <!-- Prefill -->
-      <div class="mini-panel">
-        <div class="mini-title">Prefill Throughput</div>
-        <div class="mini-hint">Higher is better (12,545 tokens)</div>
-        <div class="bar-group">
-          <div>
-            <div class="bar-meta"><span class="bar-name">MLX 4-bit + MTP</span><span class="bar-val" style="color:#22D3EE;">{mlx["prefill_tok_s"]:.1f} tok/s</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:{pct(mlx["prefill_tok_s"], 460)}; background:linear-gradient(90deg,#06B6D4,#22D3EE);"></div></div>
-            <div class="bar-tag">29.2s TTFT <span class="pill pill-win">1.91&times;</span></div>
+      <!-- Baseline -->
+      <div class="bar-row">
+        <div class="row-head">
+          <div class="row-left">
+            <span class="row-name">llama.cpp (GGUF + Native MTP)</span>
           </div>
-          <div>
-            <div class="bar-meta"><span class="bar-name">GGUF + DFlash2</span><span class="bar-val" style="color:#FB923C;">{gd["prefill_tok_s"]:.1f} tok/s</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:{pct(gd["prefill_tok_s"], 460)}; background:#F97316;"></div></div>
-            <div class="bar-tag">54.7s prompt eval</div>
-          </div>
-          <div>
-            <div class="bar-meta"><span class="bar-name">GGUF + MTP</span><span class="bar-val" style="color:#60A5FA;">{gm["prefill_tok_s"]:.1f} tok/s</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:{pct(gm["prefill_tok_s"], 460)}; background:#60A5FA;"></div></div>
-            <div class="bar-tag">55.8s prompt eval</div>
-          </div>
+          <div class="row-time" style="color:#60A5FA;">{fmt_min_sec(gm["wall_seconds"])} <span>({gm["wall_seconds"]:.0f}s)</span></div>
         </div>
+        <div class="track">
+          <div class="fill" style="width:{pct(gm["wall_seconds"], 740)}; background:#60A5FA;"></div>
+        </div>
+        <div class="row-desc">Reliable baseline, but nearly <strong>2&times; slower</strong> reading long prompts ({gm["prefill_tok_s"]:.0f} tok/s prefill)</div>
       </div>
 
-      <!-- Decode -->
-      <div class="mini-panel">
-        <div class="mini-title">Long-Context Decode</div>
-        <div class="mini-hint">Higher is better (sustained output)</div>
-        <div class="bar-group">
-          <div>
-            <div class="bar-meta"><span class="bar-name">MLX 4-bit + MTP</span><span class="bar-val" style="color:#10B981;">{mlx["decode_tok_s"]:.2f} tok/s</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:{pct(mlx["decode_tok_s"], 30)}; background:linear-gradient(90deg,#10B981,#34D399);"></div></div>
-            <div class="bar-tag">86.6% draft acceptance</div>
+      <!-- Trap -->
+      <div class="bar-row">
+        <div class="row-head">
+          <div class="row-left">
+            <span class="row-name">llama.cpp (GGUF + DFlash2)</span>
+            <span class="badge badge-slow">2.2&times; Slower</span>
           </div>
-          <div>
-            <div class="bar-meta"><span class="bar-name">GGUF + MTP</span><span class="bar-val" style="color:#60A5FA;">{gm["decode_tok_s"]:.2f} tok/s</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:{pct(gm["decode_tok_s"], 30)}; background:#60A5FA;"></div></div>
-            <div class="bar-tag">Native draft-mtp (depth 3)</div>
-          </div>
-          <div>
-            <div class="bar-meta"><span class="bar-name">GGUF + DFlash2</span><span class="bar-val" style="color:#FB923C;">{gd["decode_tok_s"]:.2f} tok/s</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:{pct(gd["decode_tok_s"], 30)}; background:#F97316;"></div></div>
-            <div class="bar-tag">Regressed on long synthesis</div>
-          </div>
+          <div class="row-time" style="color:#FB923C;">{fmt_min_sec(gd["wall_seconds"])} <span>({gd["wall_seconds"]:.0f}s)</span></div>
         </div>
+        <div class="track">
+          <div class="fill" style="width:{pct(gd["wall_seconds"], 740)}; background:linear-gradient(90deg,#EA580C,#F97316);"></div>
+        </div>
+        <div class="row-desc">Fast on short 100-token chats ({sh["gguf_q4_k_m_dflash2"]["median_decode_tok_s"]:.1f} tok/s), but <strong>collapsed to {gd["decode_tok_s"]:.1f} tok/s</strong> on real long agent work</div>
       </div>
     </div>
-    <div class="footnote">
-      <span><strong>Length-normalized check:</strong> Scaled to GGUF's 9,352-token output, MLX + MTP still saves <strong>{cmp_["mlx_vs_gguf_mtp_length_normalized_saved_pct"]:.1f}%</strong> ({cmp_["mlx_length_normalized_wall_s_at_9352_out"]:.1f}s vs. {gm["wall_seconds"]:.1f}s).</span>
-      <span>Prompt SHA-256: <code>c4ee0661...0b8555</code></span>
+
+    <div class="insight-strip">
+      <strong>Key Engineering Finding:</strong> Short toy benchmarks would have picked the slowest backend. Real AI agents spend most of their time reading long context &mdash; and even normalized for equal output length, <strong>MLX + MTP still finishes {cmp_["mlx_vs_gguf_mtp_length_normalized_saved_pct"]:.0f}% faster</strong>.
     </div>
   </div>
 
-  <!-- Panel 2: Workload Crossover + Memory Budget -->
-  <div class="two-col">
-    <div class="card">
-      <div class="card-head" style="margin-bottom:14px;">
-        <div class="card-title">2. Short Handoffs Crossover</div>
-        <div class="card-meta">n=5 paired &middot; 1K&ndash;1.7K in &rarr; ~120 out</div>
-      </div>
-      <div class="bar-group">
-        <div>
-          <div class="bar-meta"><span class="bar-name">MLX 4-bit + MTP <span class="pill pill-win">&minus;22.1% vs GGUF+MTP</span></span><span class="bar-val" style="color:#10B981;">{sh["mlx_4bit_mtp"]["median_wall_seconds"]:.2f}s median</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:{pct(sh["mlx_4bit_mtp"]["median_wall_seconds"], 13.5)}; background:linear-gradient(90deg,#10B981,#22D3EE);"></div></div>
-          <div class="bar-tag">Decode {sh["mlx_4bit_mtp"]["median_decode_tok_s"]:.1f} tok/s &middot; Won end-to-end latency via 1.91&times; faster prefill</div>
-        </div>
-        <div>
-          <div class="bar-meta"><span class="bar-name">GGUF + DFlash2 <span class="pill pill-warn">Won short decode, lost long</span></span><span class="bar-val" style="color:#FB923C;">{sh["gguf_q4_k_m_dflash2"]["median_wall_seconds"]:.2f}s median</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:{pct(sh["gguf_q4_k_m_dflash2"]["median_wall_seconds"], 13.5)}; background:#F97316;"></div></div>
-          <div class="bar-tag">Decode {sh["gguf_q4_k_m_dflash2"]["median_decode_tok_s"]:.1f} tok/s (fastest short decode, but slower total wall time than MLX)</div>
-        </div>
-        <div>
-          <div class="bar-meta"><span class="bar-name">GGUF + MTP</span><span class="bar-val" style="color:#60A5FA;">{sh["gguf_q4_k_m_mtp"]["median_wall_seconds"]:.2f}s median</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:{pct(sh["gguf_q4_k_m_mtp"]["median_wall_seconds"], 13.5)}; background:#60A5FA;"></div></div>
-          <div class="bar-tag">Decode {sh["gguf_q4_k_m_mtp"]["median_decode_tok_s"]:.1f} tok/s &middot; Range {sh["gguf_q4_k_m_mtp"]["range_wall_seconds"][0]:.2f}s&ndash;{sh["gguf_q4_k_m_mtp"]["range_wall_seconds"][1]:.2f}s</div>
-        </div>
-      </div>
+  <!-- 3 Simple Impact Tiles -->
+  <div class="tiles">
+    <div class="tile" style="--accent:#22D3EE;">
+      <div class="tile-num">{cmp_["mlx_vs_gguf_mtp_prefill_speedup_x"]:.1f}&times;</div>
+      <div class="tile-title">Faster Context Reading</div>
+      <div class="tile-text">Cut wait time before first token from 56s down to 29s on a 12,545-token prompt.</div>
     </div>
-
-    <div class="card">
-      <div class="card-head" style="margin-bottom:14px;">
-        <div class="card-title">3. MTP Ablation &amp; 48 GiB Budget</div>
-        <div class="card-meta">Zero swap thrashing</div>
-      </div>
-      <div class="bar-group" style="gap:11px;">
-        <div>
-          <div class="bar-meta"><span class="bar-name">Plain GGUF (no spec decode)</span><span class="bar-val" style="color:#94A3B8;">{ab["plain_gguf_decode_tok_s"]:.2f} tok/s</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:{pct(ab["plain_gguf_decode_tok_s"], 28)}; background:#64748B;"></div></div>
-        </div>
-        <div>
-          <div class="bar-meta"><span class="bar-name">GGUF + Native MTP <span class="pill pill-win">+{ab["speedup_pct"]:.1f}%</span></span><span class="bar-val" style="color:#60A5FA;">{ab["gguf_mtp_decode_tok_s"]:.2f} tok/s</span></div>
-          <div class="bar-track"><div class="bar-fill" style="width:{pct(ab["gguf_mtp_decode_tok_s"], 28)}; background:#60A5FA;"></div></div>
-        </div>
-      </div>
-      <div style="margin-top:18px; padding-top:14px; border-top:1px solid #1E293B;">
-        <div style="font-size:13.5px; font-weight:700; color:#E2E8F0;">48 GiB Unified Memory Allocation (MLX Production)</div>
-        <div class="mem-bar">
-          <div style="width:{(mlx["peak_memory_gb"]/48)*100:.1f}%; background:linear-gradient(90deg,#10B981,#22D3EE);"></div>
-          <div style="width:{(8.0/48)*100:.1f}%; background:#6366F1;"></div>
-          <div style="width:{((48-mlx["peak_memory_gb"]-8.0)/48)*100:.1f}%; background:#1E293B;"></div>
-        </div>
-        <div class="mem-legend">
-          <span><span class="swatch" style="background:#22D3EE;"></span>Model Peak: {mlx["peak_memory_gb"]:.1f} GB</span>
-          <span><span class="swatch" style="background:#6366F1;"></span>RAM-Only APC: 8.0 GB</span>
-          <span><span class="swatch" style="background:#475569;"></span>OS Headroom: {48 - mlx["peak_memory_gb"] - 8.0:.1f} GB</span>
-        </div>
-      </div>
+    <div class="tile" style="--accent:#10B981;">
+      <div class="tile-num">{mlx["draft_acceptance_pct"]:.1f}%</div>
+      <div class="tile-title">Speculative Efficiency</div>
+      <div class="tile-text">5,709 of 6,594 predicted tokens accepted &mdash; staying inside 20.7 GB RAM + 8 GB cache cap.</div>
+    </div>
+    <div class="tile" style="--accent:#60A5FA;">
+      <div class="tile-num">100%</div>
+      <div class="tile-title">Verified &amp; Always-On</div>
+      <div class="tile-text">Automated checks for auth, tool calling, image vision, factual recall &amp; crash recovery.</div>
     </div>
   </div>
 
-  <!-- Engineering Takeaways -->
-  <div class="takeaways">
-    <div class="takeaway">
-      <div class="takeaway-kicker">Takeaway 01 &middot; Beware Toy Benchmarks</div>
-      <div class="takeaway-text">External DFlash2 won short 120-token decode (25.7 tok/s) in llama.cpp, then collapsed to <strong>14.4 tok/s</strong> (716s) on long 20K-token synthesis.</div>
-    </div>
-    <div class="takeaway">
-      <div class="takeaway-kicker">Takeaway 02 &middot; Prefill Dominates Agents</div>
-      <div class="takeaway-text">Agent turns spend most wall time reading context. MLX's <strong>1.91&times; prefill lead</strong> won both short handoffs (8.76s) and long compression (321s).</div>
-    </div>
-    <div class="takeaway">
-      <div class="takeaway-kicker">Takeaway 03 &middot; Production Reliability</div>
-      <div class="takeaway-text">Decoupled single-slot <code>launchd</code> daemon, bounded RAM-only APC, auth enforcement, plus automated tool-call, vision, and factual recall checks.</div>
-    </div>
-  </div>
-
-  <!-- Footer -->
+  <!-- Clean Footer -->
   <div class="footer">
-    <div><strong>Stack:</strong> mlx-vlm 0.8.1 &middot; mlx 0.32.5 &middot; llama.cpp b11671 &middot; Native Metal/DFlash2 MLX engines can run faster on 20-core M5 Pro</div>
-    <div class="footer-repo">github.com/mganesh1610/apple-silicon-mlx-mtp-benchmark</div>
+    <div class="author">Ganeshkumar Marimuthu <span>&middot; AI &amp; ML Engineer</span></div>
+    <div class="repo">github.com/mganesh1610/apple-silicon-mlx-mtp-benchmark</div>
   </div>
 </div>
 </body>
@@ -682,7 +560,7 @@ def render_png(html_text: str, png_path: Path) -> None:
             "--disable-gpu",
             "--hide-scrollbars",
             "--force-device-scale-factor=2",
-            "--window-size=1200,1296",
+            "--window-size=1080,1350",
             f"--screenshot={png_path}",
             tmp_path.as_uri(),
         ]
