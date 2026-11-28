@@ -287,7 +287,7 @@ def build_linkedin_html(data: dict) -> str:
             f'<text x="{x_end + 14:.1f}" y="{y + 16}" fill="{c_txt}" font-size="18" font-weight="800" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">{html.escape(time_lbl)}</text>'
         )
         bars_svg.append(
-            f'<text x="{x_end + 14:.1f}" y="{y + 34}" fill="{c_txt if c_txt != "#334155" else "#6B7280"}" font-size="13.5" font-weight="700">{html.escape(delta_lbl)}</text>'
+            f'<text x="{x_end + 14:.1f}" y="{y + 34}" fill="{c_txt if c_txt != "#334155" else "#6B7280"}" font-size="14.5" font-weight="800">{html.escape(delta_lbl)}</text>'
         )
 
     return f"""<!DOCTYPE html>
@@ -328,11 +328,14 @@ def build_linkedin_html(data: dict) -> str:
     margin-bottom: 10px;
   }}
   h1 {{
-    font-size: 40px;
-    line-height: 1.14;
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    color: #111827;
+    font-size: 46px;
+    line-height: 1.1;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    color: #0F172A;
+  }}
+  h1 .pct {{
+    color: #0F766E;
   }}
   .subtitle {{
     margin-top: 12px;
@@ -466,8 +469,8 @@ def build_linkedin_html(data: dict) -> str:
   <div>
     <div class="top-rule"></div>
     <div class="eyebrow">Local LLM Benchmark &middot; Apple M5 Pro (16-Core GPU, 48 GB)</div>
-    <h1>MLX + MTP vs. llama.cpp on a Real 173-Turn Agent Workload</h1>
-    <p class="subtitle">On the exact same 12,545-token compression task (27B 4-bit VLM, cold cache), MLX + MTP cut total wall time by <strong>{cmp_["mlx_vs_gguf_mtp_wall_saved_pct"]:.1f}%</strong> vs. GGUF+MTP (<strong>{cmp_["mlx_vs_gguf_mtp_length_normalized_saved_pct"]:.1f}%</strong> length-normalized) and <strong>{cmp_["mlx_vs_gguf_dflash2_wall_saved_pct"]:.1f}%</strong> vs. DFlash2.</p>
+    <h1>Cutting Local 27B AI Agent Latency<br/>by <span class="pct">26%–55%</span> on Apple M5 Pro</h1>
+    <p class="subtitle">MLX 4-bit + Native MTP vs. llama.cpp on the exact same 173-turn, 12,545-token compression task (cold cache, factual recall verified; <strong>{cmp_["mlx_vs_gguf_mtp_length_normalized_saved_pct"]:.1f}%</strong> faster even normalized for equal output length).</p>
   </div>
 
   <!-- Figure 1: Stacked Read + Write Bar Chart -->
