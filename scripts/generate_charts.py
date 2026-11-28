@@ -197,7 +197,7 @@ def build_linkedin_html(data: dict) -> str:
         return f"{total // 60}m {total % 60:02d}s"
 
     # Plot coordinates for real stacked Read (prefill) + Write (decode) horizontal bar chart
-    axis_max = 900.0
+    axis_max = 940.0
     plot_left = 8
     plot_right = 952
     plot_w = plot_right - plot_left
@@ -231,7 +231,7 @@ def build_linkedin_html(data: dict) -> str:
             "#14B8A6",
             "#0F766E",
             f'{fmt_min_sec(mlx["wall_seconds"])} ({mlx["wall_seconds"]:.0f}s)',
-            "Fastest (−26% vs MTP)",
+            f'−{cmp_["mlx_vs_gguf_mtp_wall_saved_pct"]:.1f}% vs MTP · −{cmp_["mlx_vs_gguf_dflash2_wall_saved_pct"]:.1f}% vs DFlash2',
         ),
         (
             "llama.cpp  GGUF + Native MTP",
@@ -255,7 +255,7 @@ def build_linkedin_html(data: dict) -> str:
             "#EA580C",
             "#C2410C",
             f'{fmt_min_sec(gd["wall_seconds"])} ({gd["wall_seconds"]:.0f}s)',
-            "2.2× slower",
+            "2.2× slower (+65% vs MTP)",
         ),
     ]
 
@@ -265,6 +265,7 @@ def build_linkedin_html(data: dict) -> str:
         w_read = max(6.0, sw(read_s))
         w_write = sw(write_s)
         x_end = sx(read_s + write_s)
+        halo_w = max(195, int(len(delta_lbl) * 7.8) + 18)
         bars_svg.append(
             f'<text x="{plot_left}" y="{y - 10}" fill="#111827" font-size="18" font-weight="700">{html.escape(name)}</text>'
         )
@@ -280,13 +281,13 @@ def build_linkedin_html(data: dict) -> str:
         )
         # Clean paper backdrop behind direct value label so dashed gridlines never cross text
         bars_svg.append(
-            f'<rect x="{x_end + 8:.1f}" y="{y - 2}" width="186" height="40" fill="#FAF9F6"/>'
+            f'<rect x="{x_end + 8:.1f}" y="{y - 2}" width="{halo_w}" height="40" fill="#FAF9F6"/>'
         )
         bars_svg.append(
             f'<text x="{x_end + 14:.1f}" y="{y + 16}" fill="{c_txt}" font-size="18" font-weight="800" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">{html.escape(time_lbl)}</text>'
         )
         bars_svg.append(
-            f'<text x="{x_end + 14:.1f}" y="{y + 34}" fill="#6B7280" font-size="13.5" font-weight="600">{html.escape(delta_lbl)}</text>'
+            f'<text x="{x_end + 14:.1f}" y="{y + 34}" fill="{c_txt if c_txt != "#334155" else "#6B7280"}" font-size="13.5" font-weight="700">{html.escape(delta_lbl)}</text>'
         )
 
     return f"""<!DOCTYPE html>
@@ -466,7 +467,7 @@ def build_linkedin_html(data: dict) -> str:
     <div class="top-rule"></div>
     <div class="eyebrow">Local LLM Benchmark &middot; Apple M5 Pro (16-Core GPU, 48 GB)</div>
     <h1>MLX + MTP vs. llama.cpp on a Real 173-Turn Agent Workload</h1>
-    <p class="subtitle">End-to-end latency on a 27B 4-bit Qwen3.8 VLM running the exact same 12,545-token context-compression task (warm weights, cold cache, factual accuracy verified).</p>
+    <p class="subtitle">On the exact same 12,545-token compression task (27B 4-bit VLM, cold cache), MLX + MTP cut total wall time by <strong>{cmp_["mlx_vs_gguf_mtp_wall_saved_pct"]:.1f}%</strong> vs. GGUF+MTP (<strong>{cmp_["mlx_vs_gguf_mtp_length_normalized_saved_pct"]:.1f}%</strong> length-normalized) and <strong>{cmp_["mlx_vs_gguf_dflash2_wall_saved_pct"]:.1f}%</strong> vs. DFlash2.</p>
   </div>
 
   <!-- Figure 1: Stacked Read + Write Bar Chart -->
@@ -490,39 +491,39 @@ def build_linkedin_html(data: dict) -> str:
   <div>
     <div class="section-head" style="margin-bottom:4px;">
       <div class="section-title">2. Read vs. Write Speed &amp; Short-Handoff Crossover</div>
-      <div class="legend" style="font-weight:500;">Plain GGUF without MTP: {ab["plain_gguf_decode_tok_s"]:.1f} tok/s write</div>
+      <div class="legend" style="font-weight:500;">MTP lift over plain GGUF ({ab["plain_gguf_decode_tok_s"]:.1f} tok/s): +{ab["speedup_pct"]:.1f}%</div>
     </div>
     <table>
       <thead>
         <tr>
-          <th style="width:30%;">Backend Setup</th>
+          <th style="width:28%;">Backend Setup</th>
           <th class="num" style="width:18%;">Read (Prefill)</th>
-          <th class="num" style="width:18%;">Write (Long)</th>
-          <th class="num" style="width:18%;">Short Handoffs</th>
-          <th class="num" style="width:16%;">Long Total</th>
+          <th class="num" style="width:17%;">Write (Long)</th>
+          <th class="num" style="width:19%;">Short Handoffs</th>
+          <th class="num" style="width:18%;">Long Total</th>
         </tr>
       </thead>
       <tbody>
         <tr class="win">
           <td>MLX 4-bit + Native MTP<span class="sub">mlx-vlm 0.8.1 &middot; 20.7 GB peak RAM</span></td>
-          <td class="num">{mlx["prefill_tok_s"]:.0f} tok/s<span class="sub">{mlx["prompt_eval_seconds"]:.1f}s ({cmp_["mlx_vs_gguf_mtp_prefill_speedup_x"]:.1f}&times;)</span></td>
+          <td class="num">{mlx["prefill_tok_s"]:.0f} tok/s<span class="sub">{mlx["prompt_eval_seconds"]:.1f}s (1.91&times; &middot; &minus;48% wait)</span></td>
           <td class="num">{mlx["decode_tok_s"]:.1f} tok/s<span class="sub">86.6% MTP acc.</span></td>
-          <td class="num">{sh["mlx_4bit_mtp"]["median_wall_seconds"]:.2f}s<span class="sub">{sh["mlx_4bit_mtp"]["median_decode_tok_s"]:.1f} tok/s write</span></td>
-          <td class="num">{mlx["wall_seconds"]:.0f}s<span class="sub">&minus;26.1% vs MTP</span></td>
+          <td class="num">{sh["mlx_4bit_mtp"]["median_wall_seconds"]:.2f}s<span class="sub">&minus;22.1% vs MTP &middot; {sh["mlx_4bit_mtp"]["median_decode_tok_s"]:.1f} tok/s</span></td>
+          <td class="num">{mlx["wall_seconds"]:.0f}s<span class="sub">&minus;26.1% / &minus;55.1%</span></td>
         </tr>
         <tr>
           <td>llama.cpp GGUF + MTP<span class="sub">b11671 &middot; Q4_K_M &middot; depth 3</span></td>
           <td class="num">{gm["prefill_tok_s"]:.0f} tok/s<span class="sub">{gm["prompt_eval_seconds"]:.1f}s</span></td>
           <td class="num">{gm["decode_tok_s"]:.1f} tok/s<span class="sub">native MTP</span></td>
-          <td class="num">{sh["gguf_q4_k_m_mtp"]["median_wall_seconds"]:.2f}s<span class="sub">{sh["gguf_q4_k_m_mtp"]["median_decode_tok_s"]:.1f} tok/s write</span></td>
+          <td class="num">{sh["gguf_q4_k_m_mtp"]["median_wall_seconds"]:.2f}s<span class="sub">baseline &middot; {sh["gguf_q4_k_m_mtp"]["median_decode_tok_s"]:.1f} tok/s</span></td>
           <td class="num">{gm["wall_seconds"]:.0f}s<span class="sub">baseline</span></td>
         </tr>
         <tr>
           <td>llama.cpp GGUF + DFlash2<span class="sub">b11671 &middot; Q4_K_M &middot; depth 7</span></td>
           <td class="num">{gd["prefill_tok_s"]:.0f} tok/s<span class="sub">{gd["prompt_eval_seconds"]:.1f}s</span></td>
           <td class="num warn">{gd["decode_tok_s"]:.1f} tok/s<span class="sub">collapsed</span></td>
-          <td class="num">{sh["gguf_q4_k_m_dflash2"]["median_wall_seconds"]:.2f}s<span class="sub">{sh["gguf_q4_k_m_dflash2"]["median_decode_tok_s"]:.1f} tok/s write</span></td>
-          <td class="num warn">{gd["wall_seconds"]:.0f}s<span class="sub">2.2&times; slower</span></td>
+          <td class="num">{sh["gguf_q4_k_m_dflash2"]["median_wall_seconds"]:.2f}s<span class="sub">&minus;13.1% vs MTP &middot; {sh["gguf_q4_k_m_dflash2"]["median_decode_tok_s"]:.1f} tok/s</span></td>
+          <td class="num warn">{gd["wall_seconds"]:.0f}s<span class="sub">+65% vs MTP (2.2&times; MLX)</span></td>
         </tr>
       </tbody>
     </table>
