@@ -186,6 +186,7 @@ def build_linkedin_html(data: dict) -> str:
     lc = data["long_context_compression"]["backends"]
     cmp_ = data["long_context_compression"]["comparisons"]
     sh = data["paired_short_handoffs"]
+    ab = data["mtp_ablation_short_prompts"]
 
     mlx = lc["mlx_4bit_mtp"]
     gm = lc["gguf_q4_k_m_mtp"]
@@ -470,7 +471,7 @@ def build_linkedin_html(data: dict) -> str:
         <div class="track">
           <div class="fill" style="width:{pct(mlx["wall_seconds"], 740)}; background:linear-gradient(90deg,#10B981,#22D3EE);"></div>
         </div>
-        <div class="row-desc">Reads long context <strong>{cmp_["mlx_vs_gguf_mtp_prefill_speedup_x"]:.1f}&times; faster</strong> ({mlx["prefill_tok_s"]:.0f} tok/s) &middot; Wins short handoffs too (<strong>{sh["mlx_4bit_mtp"]["median_wall_seconds"]:.1f}s</strong> median) &middot; <strong>{mlx["peak_memory_gb"]:.1f} GB</strong> peak RAM</div>
+        <div class="row-desc"><strong>Read (prefill):</strong> {mlx["prefill_tok_s"]:.0f} tok/s ({cmp_["mlx_vs_gguf_mtp_prefill_speedup_x"]:.1f}&times;) &middot; <strong>Write (decode):</strong> {mlx["decode_tok_s"]:.1f} tok/s &middot; <strong>RAM:</strong> {mlx["peak_memory_gb"]:.1f} GB</div>
       </div>
 
       <!-- Baseline -->
@@ -484,7 +485,7 @@ def build_linkedin_html(data: dict) -> str:
         <div class="track">
           <div class="fill" style="width:{pct(gm["wall_seconds"], 740)}; background:#60A5FA;"></div>
         </div>
-        <div class="row-desc">Reliable baseline, but nearly <strong>2&times; slower</strong> reading long prompts ({gm["prefill_tok_s"]:.0f} tok/s prefill)</div>
+        <div class="row-desc"><strong>Read (prefill):</strong> {gm["prefill_tok_s"]:.0f} tok/s &middot; <strong>Write (decode):</strong> {gm["decode_tok_s"]:.1f} tok/s &middot; Solid baseline, nearly 2&times; slower reading context</div>
       </div>
 
       <!-- Trap -->
@@ -499,12 +500,12 @@ def build_linkedin_html(data: dict) -> str:
         <div class="track">
           <div class="fill" style="width:{pct(gd["wall_seconds"], 740)}; background:linear-gradient(90deg,#EA580C,#F97316);"></div>
         </div>
-        <div class="row-desc">Fast on short 100-token chats ({sh["gguf_q4_k_m_dflash2"]["median_decode_tok_s"]:.1f} tok/s), but <strong>collapsed to {gd["decode_tok_s"]:.1f} tok/s</strong> on real long agent work</div>
+        <div class="row-desc"><strong>Read (prefill):</strong> {gd["prefill_tok_s"]:.0f} tok/s &middot; <strong>Write (decode):</strong> {gd["decode_tok_s"]:.1f} tok/s (collapsed from {sh["gguf_q4_k_m_dflash2"]["median_decode_tok_s"]:.1f} on short chats)</div>
       </div>
     </div>
 
     <div class="insight-strip">
-      <strong>Key Engineering Finding:</strong> Short toy benchmarks would have picked the slowest backend. Real AI agents spend most of their time reading long context &mdash; and even normalized for equal output length, <strong>MLX + MTP still finishes {cmp_["mlx_vs_gguf_mtp_length_normalized_saved_pct"]:.0f}% faster</strong>.
+      <strong>Key Engineering Finding:</strong> Short toy benchmarks would have picked the slowest backend. On real long-context agent work, <strong>MLX + MTP</strong> won both read and write speed &mdash; and even normalized for equal output length, it still finishes <strong>{cmp_["mlx_vs_gguf_mtp_length_normalized_saved_pct"]:.0f}% faster</strong>.
     </div>
   </div>
 
@@ -512,13 +513,13 @@ def build_linkedin_html(data: dict) -> str:
   <div class="tiles">
     <div class="tile" style="--accent:#22D3EE;">
       <div class="tile-num">{cmp_["mlx_vs_gguf_mtp_prefill_speedup_x"]:.1f}&times;</div>
-      <div class="tile-title">Faster Context Reading</div>
-      <div class="tile-text">Cut wait time before first token from 56s down to 29s on a 12,545-token prompt.</div>
+      <div class="tile-title">Faster Read (Prefill)</div>
+      <div class="tile-text">{mlx["prefill_tok_s"]:.0f} vs. {gm["prefill_tok_s"]:.0f} tok/s &mdash; cut first-token wait from 56s to 29s (and {sh["mlx_4bit_mtp"]["median_wall_seconds"]:.1f}s on short handoffs).</div>
     </div>
     <div class="tile" style="--accent:#10B981;">
-      <div class="tile-num">{mlx["draft_acceptance_pct"]:.1f}%</div>
-      <div class="tile-title">Speculative Efficiency</div>
-      <div class="tile-text">5,709 of 6,594 predicted tokens accepted &mdash; staying inside 20.7 GB RAM + 8 GB cache cap.</div>
+      <div class="tile-num">{mlx["decode_tok_s"]:.1f} <span style="font-size:21px; font-weight:700;">tok/s</span></div>
+      <div class="tile-title">Sustained Write (Decode)</div>
+      <div class="tile-text">{mlx["draft_acceptance_pct"]:.1f}% MTP draft acceptance &mdash; up from {ab["plain_gguf_decode_tok_s"]:.1f} tok/s plain GGUF, inside {mlx["peak_memory_gb"]:.1f} GB RAM.</div>
     </div>
     <div class="tile" style="--accent:#60A5FA;">
       <div class="tile-num">100%</div>
