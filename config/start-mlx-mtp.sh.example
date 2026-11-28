@@ -1,0 +1,36 @@
+#!/bin/zsh
+# Sanitized launcher template for a persistent single-slot MLX + MTP server
+# on Apple Silicon (tested on M5 Pro 48 GiB unified memory).
+set -eu
+
+# Override via environment variables or place files under $RUNTIME_DIR.
+RUNTIME_DIR="${RUNTIME_DIR:-$HOME/Library/Application Support/Local-MLX-Runtime}"
+VENV_PYTHON="${VENV_PYTHON:-$RUNTIME_DIR/venv/bin/python}"
+MODEL_DIR="${MODEL_DIR:-$RUNTIME_DIR/profiles}"
+MODEL_PROFILE="${MODEL_PROFILE:-Qwen3.8-27B-MLX-4bit-MTP}"
+MTP_DRAFT_PATH="${MTP_DRAFT_PATH:-$RUNTIME_DIR/models/Qwen3.8-27B-MLX/mtp}"
+KEY_FILE="${LOCAL_LLM_KEY_FILE:-$RUNTIME_DIR/server.key}"
+HOST="${HOST:-127.0.0.1}"
+PORT="${PORT:-18436}"
+
+if [[ -z "${MLX_VLM_SERVER_API_KEY:-}" && -f "$KEY_FILE" ]]; then
+  IFS= read -r MLX_VLM_SERVER_API_KEY < "$KEY_FILE" || [[ -n "$MLX_VLM_SERVER_API_KEY" ]]
+fi
+
+export MLX_VLM_SERVER_API_KEY="${MLX_VLM_SERVER_API_KEY:?Set MLX_VLM_SERVER_API_KEY or create $KEY_FILE}"
+export HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"
+
+# Bounded RAM-only Automatic Prefix Caching (APC):
+# Keeps prefix reuse fast while capping unified memory at 8 GiB to avoid swap thrashing.
+export APC_ENABLED="${APC_ENABLED:-1}"
+export APC_DISK_ENABLED="${APC_DISK_ENABLED:-0}"
+export APC_MEMORY_MAX_GB="${APC_MEMORY_MAX_GB:-8}"
+export APC_CHECKPOINT_ENTRIES="${APC_CHECKPOINT_ENTRIES:-2}"
+
+cd "$MODEL_DIR"
+exec "$VENV_PYTHON" -m mlx_vlm server \
+  --host "$HOST" --port "$PORT" \
+  --model "$MODEL_PROFILE" --model-dir "$MODEL_DIR" \
+  --draft-model "$MTP_DRAFT_PATH" \
+  --draft-kind mtp --draft-block-size 4 \
+  --max-num-seqs 1 --max-tokens 32768 --log-progress-interval 512

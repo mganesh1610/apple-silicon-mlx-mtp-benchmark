@@ -1,0 +1,164 @@
+{
+  "schema_version": "1.0",
+  "recorded_utc": "2026-11-25T07:26:47+00:00",
+  "hardware": {
+    "machine": "Mac mini (Apple M5 Pro)",
+    "cpu_cores": 15,
+    "gpu_cores": 16,
+    "unified_memory_gib": 48,
+    "memory_bandwidth_gb_s": 307
+  },
+  "software_stack": {
+    "mlx_vlm": "0.8.1",
+    "mlx": "0.32.5",
+    "mlx_metal": "0.32.5",
+    "transformers": "5.24.1",
+    "llama_cpp_build": "b11671"
+  },
+  "model_profile": {
+    "architecture": "Qwen3.8-27B (multimodal VLM, 262,144-token context, native MTP head)",
+    "mlx_quantization": "4-bit MLX + native MTP (draft_block_size=4)",
+    "gguf_quantization": "Q4_K_M GGUF + native MTP (spec-draft-n-max=3) / DFlash2 (depth=7)",
+    "admission_control": "single-slot (--max-num-seqs 1)",
+    "apc_production_config": {
+      "enabled": true,
+      "disk_enabled": false,
+      "memory_max_gb": 8,
+      "checkpoint_entries": 2,
+      "note": "Benchmark runs used empty prompt cache (apc_enabled=false) for apples-to-apples cold-cache comparison."
+    }
+  },
+  "long_context_compression": {
+    "fixture": "fixtures/marigold-compression-fixture.json.gz",
+    "description": "173-turn synthetic library inventory agent context-compression task (warm weights, empty prompt cache, thinking disabled, normal stop)",
+    "source_turns": 173,
+    "prompt_tokens": 12545,
+    "prompt_sha256": "c4ee0661079ed7e566224ec352cb4fcfaa06b43066ffa38247bf154d260b8555",
+    "backends": {
+      "mlx_4bit_mtp": {
+        "label": "MLX 4-bit + MTP",
+        "engine": "mlx-vlm 0.8.1 (mlx 0.32.5)",
+        "wall_seconds": 321.374,
+        "prompt_eval_seconds": 29.179,
+        "ttft_seconds": 29.214,
+        "prefill_tok_s": 429.93,
+        "generated_tokens": 7908,
+        "decode_seconds": 291.867,
+        "decode_tok_s": 27.09,
+        "draft_kind": "mtp",
+        "draft_rounds": 2198,
+        "draft_tokens": 6594,
+        "draft_tokens_accepted": 5709,
+        "draft_acceptance_pct": 86.58,
+        "peak_memory_gb": 20.71,
+        "factual_checks_passed": true,
+        "distinct_ledger_ids_recalled": 57
+      },
+      "gguf_q4_k_m_mtp": {
+        "label": "llama.cpp GGUF + MTP",
+        "engine": "llama.cpp b11671",
+        "wall_seconds": 434.874,
+        "prompt_eval_seconds": 55.846,
+        "prefill_tok_s": 224.64,
+        "generated_tokens": 9352,
+        "decode_seconds": 378.867,
+        "decode_tok_s": 24.68,
+        "draft_kind": "draft-mtp",
+        "draft_tokens": 7386,
+        "factual_checks_passed": true
+      },
+      "gguf_q4_k_m_dflash2": {
+        "label": "llama.cpp GGUF + DFlash2",
+        "engine": "llama.cpp b11671",
+        "wall_seconds": 716.034,
+        "prompt_eval_seconds": 54.696,
+        "prefill_tok_s": 229.36,
+        "generated_tokens": 9528,
+        "decode_seconds": 660.364,
+        "decode_tok_s": 14.43,
+        "draft_kind": "dflash2",
+        "draft_tokens": 9996,
+        "factual_checks_passed": true
+      }
+    },
+    "comparisons": {
+      "mlx_vs_gguf_mtp_prefill_speedup_x": 1.91,
+      "mlx_vs_gguf_mtp_wall_saved_s": 113.5,
+      "mlx_vs_gguf_mtp_wall_saved_pct": 26.1,
+      "mlx_length_normalized_wall_s_at_9352_out": 374.34,
+      "mlx_vs_gguf_mtp_length_normalized_saved_pct": 13.92,
+      "mlx_vs_gguf_dflash2_wall_saved_s": 394.66,
+      "mlx_vs_gguf_dflash2_wall_saved_pct": 55.12,
+      "historical_mean_shape_mlx_s": 188.63,
+      "historical_mean_shape_gguf_mtp_s": 230.7,
+      "historical_mean_shape_gguf_dflash2_s": 354.1
+    }
+  },
+  "paired_short_handoffs": {
+    "description": "5 deterministic greedy handoff prompts (984 to 1,688 input tokens, ~104 to 139 output tokens), warm weights, empty cache, factual assertions checked on every pair",
+    "pairs": 5,
+    "mlx_4bit_mtp": {
+      "label": "MLX 4-bit + MTP",
+      "median_wall_seconds": 8.756,
+      "range_wall_seconds": [8.339, 10.039],
+      "median_decode_tok_s": 18.95,
+      "range_decode_tok_s": [18.41, 20.14],
+      "paired_median_pct_faster_than_gguf_mtp": 22.1,
+      "runs": [
+        {"pair": 1, "input_tokens": 984, "output_tokens": 111, "read_s": 2.465, "write_s": 5.857, "wall_s": 8.339, "decode_tok_s": 18.95, "drafted": 165, "accepted": 56},
+        {"pair": 2, "input_tokens": 1158, "output_tokens": 116, "read_s": 2.569, "write_s": 6.134, "wall_s": 8.701, "decode_tok_s": 18.91, "drafted": 174, "accepted": 58},
+        {"pair": 3, "input_tokens": 1338, "output_tokens": 107, "read_s": 2.946, "write_s": 5.812, "wall_s": 8.756, "decode_tok_s": 18.41, "drafted": 165, "accepted": 53},
+        {"pair": 4, "input_tokens": 1512, "output_tokens": 113, "read_s": 3.555, "write_s": 5.611, "wall_s": 9.173, "decode_tok_s": 20.14, "drafted": 159, "accepted": 61},
+        {"pair": 5, "input_tokens": 1688, "output_tokens": 113, "read_s": 4.257, "write_s": 5.781, "wall_s": 10.039, "decode_tok_s": 19.55, "drafted": 162, "accepted": 60}
+      ]
+    },
+    "gguf_q4_k_m_mtp": {
+      "label": "llama.cpp GGUF + MTP",
+      "median_wall_seconds": 11.776,
+      "range_wall_seconds": [8.781, 13.786],
+      "median_decode_tok_s": 20.70,
+      "range_decode_tok_s": [19.77, 22.79],
+      "runs": [
+        {"pair": 1, "input_tokens": 984, "output_tokens": 104, "read_s": 4.233, "write_s": 4.524, "wall_s": 8.781, "decode_tok_s": 22.77, "drafted": 114, "accepted": 65},
+        {"pair": 2, "input_tokens": 1158, "output_tokens": 118, "read_s": 4.714, "write_s": 5.135, "wall_s": 9.871, "decode_tok_s": 22.79, "drafted": 126, "accepted": 75},
+        {"pair": 3, "input_tokens": 1338, "output_tokens": 139, "read_s": 5.547, "write_s": 6.666, "wall_s": 12.249, "decode_tok_s": 20.70, "drafted": 159, "accepted": 85},
+        {"pair": 4, "input_tokens": 1512, "output_tokens": 123, "read_s": 5.855, "write_s": 5.897, "wall_s": 11.776, "decode_tok_s": 20.69, "drafted": 144, "accepted": 74},
+        {"pair": 5, "input_tokens": 1688, "output_tokens": 135, "read_s": 6.981, "write_s": 6.779, "wall_s": 13.786, "decode_tok_s": 19.77, "drafted": 156, "accepted": 82}
+      ]
+    },
+    "gguf_q4_k_m_dflash2": {
+      "label": "llama.cpp GGUF + DFlash2",
+      "median_wall_seconds": 10.65,
+      "range_wall_seconds": [7.354, 11.738],
+      "median_decode_tok_s": 25.67,
+      "range_decode_tok_s": [21.84, 28.35],
+      "paired_median_pct_faster_than_gguf_mtp": 13.05,
+      "runs": [
+        {"pair": 1, "input_tokens": 984, "output_tokens": 104, "read_s": 3.696, "write_s": 3.633, "wall_s": 7.354, "decode_tok_s": 28.35, "drafted": 203, "accepted": 74},
+        {"pair": 2, "input_tokens": 1158, "output_tokens": 118, "read_s": 4.646, "write_s": 5.072, "wall_s": 9.763, "decode_tok_s": 23.07, "drafted": 280, "accepted": 77},
+        {"pair": 3, "input_tokens": 1338, "output_tokens": 139, "read_s": 5.248, "write_s": 5.376, "wall_s": 10.65, "decode_tok_s": 25.67, "drafted": 294, "accepted": 96},
+        {"pair": 4, "input_tokens": 1512, "output_tokens": 123, "read_s": 6.099, "write_s": 5.586, "wall_s": 11.738, "decode_tok_s": 21.84, "drafted": 294, "accepted": 80},
+        {"pair": 5, "input_tokens": 1688, "output_tokens": 135, "read_s": 6.715, "write_s": 4.830, "wall_s": 11.574, "decode_tok_s": 27.75, "drafted": 259, "accepted": 97}
+      ]
+    }
+  },
+  "mtp_ablation_short_prompts": {
+    "description": "Two identical short prompts (29 and 35 prompt tokens), greedy decoding (temp=0, seed=23), 96 output tokens each, prompt cache disabled, llama.cpp Q4_K_M",
+    "plain_gguf_decode_tok_s": 14.81,
+    "gguf_mtp_decode_tok_s": 23.16,
+    "speedup_pct": 56.4,
+    "draft_tokens": 200,
+    "draft_tokens_accepted": 122,
+    "draft_acceptance_pct": 61.0
+  },
+  "integration_verification": {
+    "exact_text_probe": true,
+    "native_structured_tool_calling": true,
+    "png_rgb_vision": true,
+    "webp_rgb_vision": true,
+    "unauthenticated_request_rejected": true,
+    "launchd_crash_auto_recovery": true,
+    "gateway_restart_pid_persistence": true,
+    "context_window_tokens": 262144
+  }
+}
