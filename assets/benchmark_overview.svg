@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="696" viewBox="0 0 1160 696" role="img" aria-label="Apple Silicon MLX vs llama.cpp Benchmark Overview">
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="768" viewBox="0 0 1160 768" role="img" aria-label="Apple Silicon MLX vs llama.cpp Benchmark Overview">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#090E1A"/>
@@ -8,105 +8,124 @@
       text { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
     </style>
   </defs>
-  <rect width="1160" height="696" rx="18" fill="url(#bg)"/>
+  <rect width="1160" height="768" rx="18" fill="url(#bg)"/>
 
   <!-- Header -->
   <rect x="36" y="28" width="388" height="26" rx="13" fill="#0F2937" stroke="#1E3A5F"/>
   <text x="50" y="45" fill="#38BDF8" font-size="11.5" font-weight="700" letter-spacing="0.7">APPLE M5 PRO (16-CORE GPU · 48 GiB · 307 GB/s)</text>
-  <text x="36" y="88" fill="#F8FAFC" font-size="27" font-weight="800">Local 27B Agent Inference: MLX + MTP vs. llama.cpp</text>
-  <text x="36" y="112" fill="#94A3B8" font-size="14">SHA-256 matched 173-turn context compression (12,545 prompt tokens) + 5 paired deterministic handoffs · Qwen3.8-27B 4-bit VLM</text>
+  <text x="36" y="88" fill="#F8FAFC" font-size="27" font-weight="800">Local 27B Agent Inference: MLX (MTP &amp; DFlash2) vs. llama.cpp</text>
+  <text x="36" y="112" fill="#94A3B8" font-size="13.5">SHA-256 matched 173-turn context compression (12,545 prompt tokens) + short handoffs &amp; DFlash2 ablation · Qwen3.8-27B 4-bit VLM</text>
 
   <!-- KPI Ribbon -->
   <rect x="36" y="128" width="350" height="42" rx="10" fill="#0D2229" stroke="#155E75"/>
   <text x="52" y="154" fill="#22D3EE" font-size="17" font-weight="800">1.91x</text>
-  <text x="108" y="154" fill="#E2E8F0" font-size="13" font-weight="600">Faster Prefill (429.9 vs. 224.6 tok/s)</text>
+  <text x="104" y="154" fill="#E2E8F0" font-size="12.3" font-weight="600">Prefill vs. GGUF (+19% vs. DFlash2)</text>
 
   <rect x="406" y="128" width="350" height="42" rx="10" fill="#0B2620" stroke="#065F46"/>
   <text x="422" y="154" fill="#10B981" font-size="17" font-weight="800">86.6%</text>
-  <text x="484" y="154" fill="#E2E8F0" font-size="13" font-weight="600">MTP Draft Acceptance (5,709 / 6,594)</text>
+  <text x="482" y="154" fill="#E2E8F0" font-size="12" font-weight="600">Acc. (MTP 133 vs. DFlash2 229 ms/rd)</text>
 
   <rect x="776" y="128" width="348" height="42" rx="10" fill="#172038" stroke="#1E40AF"/>
   <text x="792" y="154" fill="#38BDF8" font-size="17" font-weight="800">-26.1%</text>
-  <text x="858" y="154" fill="#E2E8F0" font-size="12.5" font-weight="600">Wall Time vs. MTP (-55% vs. DFlash2)</text>
+  <text x="858" y="154" fill="#E2E8F0" font-size="12.2" font-weight="600">vs. GGUF+MTP (-55% vs. DFlash2)</text>
 
   <!-- Panels -->
-  <rect x="36" y="186" width="350" height="218" rx="14" fill="#111A2E" stroke="#1E293B" stroke-width="1.5"/>
-  <text x="58" y="220" fill="#F8FAFC" font-size="16" font-weight="700">Long Compression Wall Time</text>
-  <text x="58" y="240" fill="#94A3B8" font-size="12">12,545 in -&gt; 7.9K-9.5K out (lower is better)</text>
-  <text x="58" y="272" fill="#E2E8F0" font-size="13" font-weight="600">MLX 4-bit + MTP</text>
-  <text x="364" y="272" text-anchor="end" fill="#10B981" font-size="13" font-weight="700">321.4s <tspan fill="#94A3B8" font-weight="500" font-size="11">(-26% vs MTP)</tspan></text>
-  <rect x="58" y="280" width="306" height="12" rx="6" fill="#1E293B"/>
-  <rect x="58" y="280" width="129.4" height="12" rx="6" fill="#10B981"/>
-  <text x="58" y="314" fill="#E2E8F0" font-size="13" font-weight="600">GGUF + MTP</text>
-  <text x="364" y="314" text-anchor="end" fill="#60A5FA" font-size="13" font-weight="700">434.9s <tspan fill="#94A3B8" font-weight="500" font-size="11">(llama.cpp)</tspan></text>
-  <rect x="58" y="322" width="306" height="12" rx="6" fill="#1E293B"/>
-  <rect x="58" y="322" width="175.1" height="12" rx="6" fill="#60A5FA"/>
-  <text x="58" y="356" fill="#E2E8F0" font-size="13" font-weight="600">GGUF + DFlash2</text>
-  <text x="364" y="356" text-anchor="end" fill="#F97316" font-size="13" font-weight="700">716.0s <tspan fill="#94A3B8" font-weight="500" font-size="11">(2.23x slower)</tspan></text>
-  <rect x="58" y="364" width="306" height="12" rx="6" fill="#1E293B"/>
-  <rect x="58" y="364" width="288.3" height="12" rx="6" fill="#F97316"/>
-  <rect x="406" y="186" width="350" height="218" rx="14" fill="#111A2E" stroke="#1E293B" stroke-width="1.5"/>
-  <text x="428" y="220" fill="#F8FAFC" font-size="16" font-weight="700">Long-Context Prefill Speed</text>
-  <text x="428" y="240" fill="#94A3B8" font-size="12">12,545 prompt tokens, cold cache (higher is better)</text>
-  <text x="428" y="272" fill="#E2E8F0" font-size="13" font-weight="600">MLX 4-bit + MTP</text>
-  <text x="734" y="272" text-anchor="end" fill="#22D3EE" font-size="13" font-weight="700">429.9 tok/s <tspan fill="#94A3B8" font-weight="500" font-size="11">(1.91x)</tspan></text>
-  <rect x="428" y="280" width="306" height="12" rx="6" fill="#1E293B"/>
-  <rect x="428" y="280" width="274.1" height="12" rx="6" fill="#22D3EE"/>
-  <text x="428" y="314" fill="#E2E8F0" font-size="13" font-weight="600">GGUF + DFlash2</text>
-  <text x="734" y="314" text-anchor="end" fill="#F97316" font-size="13" font-weight="700">229.4 tok/s <tspan fill="#94A3B8" font-weight="500" font-size="11">(54.7s)</tspan></text>
-  <rect x="428" y="322" width="306" height="12" rx="6" fill="#1E293B"/>
-  <rect x="428" y="322" width="146.2" height="12" rx="6" fill="#F97316"/>
-  <text x="428" y="356" fill="#E2E8F0" font-size="13" font-weight="600">GGUF + MTP</text>
-  <text x="734" y="356" text-anchor="end" fill="#60A5FA" font-size="13" font-weight="700">224.6 tok/s <tspan fill="#94A3B8" font-weight="500" font-size="11">(55.8s)</tspan></text>
-  <rect x="428" y="364" width="306" height="12" rx="6" fill="#1E293B"/>
-  <rect x="428" y="364" width="143.2" height="12" rx="6" fill="#60A5FA"/>
-  <rect x="776" y="186" width="348" height="218" rx="14" fill="#111A2E" stroke="#1E293B" stroke-width="1.5"/>
-  <text x="798" y="220" fill="#F8FAFC" font-size="16" font-weight="700">Long-Context Decode Speed</text>
-  <text x="798" y="240" fill="#94A3B8" font-size="12">Sustained synthesis throughput (higher is better)</text>
-  <text x="798" y="272" fill="#E2E8F0" font-size="13" font-weight="600">MLX 4-bit + MTP</text>
-  <text x="1102" y="272" text-anchor="end" fill="#10B981" font-size="13" font-weight="700">27.09 tok/s <tspan fill="#94A3B8" font-weight="500" font-size="11">(86.6% acc)</tspan></text>
-  <rect x="798" y="280" width="304" height="12" rx="6" fill="#1E293B"/>
-  <rect x="798" y="280" width="257.4" height="12" rx="6" fill="#10B981"/>
-  <text x="798" y="314" fill="#E2E8F0" font-size="13" font-weight="600">GGUF + MTP</text>
-  <text x="1102" y="314" text-anchor="end" fill="#60A5FA" font-size="13" font-weight="700">24.68 tok/s <tspan fill="#94A3B8" font-weight="500" font-size="11">(depth 3)</tspan></text>
-  <rect x="798" y="322" width="304" height="12" rx="6" fill="#1E293B"/>
-  <rect x="798" y="322" width="234.5" height="12" rx="6" fill="#60A5FA"/>
-  <text x="798" y="356" fill="#E2E8F0" font-size="13" font-weight="600">GGUF + DFlash2</text>
-  <text x="1102" y="356" text-anchor="end" fill="#F97316" font-size="13" font-weight="700">14.43 tok/s <tspan fill="#94A3B8" font-weight="500" font-size="11">(collapsed)</tspan></text>
-  <rect x="798" y="364" width="304" height="12" rx="6" fill="#1E293B"/>
-  <rect x="798" y="364" width="137.1" height="12" rx="6" fill="#F97316"/>
-  <rect x="36" y="424" width="534" height="218" rx="14" fill="#111A2E" stroke="#1E293B" stroke-width="1.5"/>
-  <text x="58" y="458" fill="#F8FAFC" font-size="16" font-weight="700">Short Handoffs: Median Wall Time (n=5 paired prompts)</text>
-  <text x="58" y="478" fill="#94A3B8" font-size="12">984-1,688 in -&gt; ~120 out · MLX prefill wins despite faster DFlash2 short decode</text>
-  <text x="58" y="510" fill="#E2E8F0" font-size="13" font-weight="600">MLX 4-bit + MTP</text>
-  <text x="548" y="510" text-anchor="end" fill="#10B981" font-size="13" font-weight="700">8.76s <tspan fill="#94A3B8" font-weight="500" font-size="11">(18.9 tok/s dec · -22.1%)</tspan></text>
-  <rect x="58" y="518" width="490" height="12" rx="6" fill="#1E293B"/>
-  <rect x="58" y="518" width="306.5" height="12" rx="6" fill="#10B981"/>
-  <text x="58" y="552" fill="#E2E8F0" font-size="13" font-weight="600">llama.cpp GGUF + DFlash2</text>
-  <text x="548" y="552" text-anchor="end" fill="#F97316" font-size="13" font-weight="700">10.65s <tspan fill="#94A3B8" font-weight="500" font-size="11">(25.7 tok/s dec · -13.1%)</tspan></text>
-  <rect x="58" y="560" width="490" height="12" rx="6" fill="#1E293B"/>
-  <rect x="58" y="560" width="372.8" height="12" rx="6" fill="#F97316"/>
-  <text x="58" y="594" fill="#E2E8F0" font-size="13" font-weight="600">llama.cpp GGUF + MTP</text>
-  <text x="548" y="594" text-anchor="end" fill="#60A5FA" font-size="13" font-weight="700">11.78s <tspan fill="#94A3B8" font-weight="500" font-size="11">(20.7 tok/s dec)</tspan></text>
-  <rect x="58" y="602" width="490" height="12" rx="6" fill="#1E293B"/>
-  <rect x="58" y="602" width="412.2" height="12" rx="6" fill="#60A5FA"/>
-  <rect x="590" y="424" width="534" height="218" rx="14" fill="#111A2E" stroke="#1E293B" stroke-width="1.5"/>
-  <text x="612" y="458" fill="#F8FAFC" font-size="16" font-weight="700">Native MTP Lift &amp; 48 GiB Unified Memory Discipline</text>
-  <text x="612" y="478" fill="#94A3B8" font-size="12">Short greedy baseline (llama.cpp Q4_K_M) + MLX production RAM envelope</text>
-  <text x="612" y="510" fill="#E2E8F0" font-size="13" font-weight="600">GGUF + Native MTP (depth 3)</text>
-  <text x="1102" y="510" text-anchor="end" fill="#60A5FA" font-size="13" font-weight="700">23.16 tok/s <tspan fill="#94A3B8" font-weight="500" font-size="11">(+56.4%, 61% acc)</tspan></text>
-  <rect x="612" y="518" width="490" height="12" rx="6" fill="#1E293B"/>
-  <rect x="612" y="518" width="405.3" height="12" rx="6" fill="#60A5FA"/>
-  <text x="612" y="552" fill="#E2E8F0" font-size="13" font-weight="600">Plain GGUF (no spec decode)</text>
-  <text x="1102" y="552" text-anchor="end" fill="#64748B" font-size="13" font-weight="700">14.81 tok/s <tspan fill="#94A3B8" font-weight="500" font-size="11">(no speculative head)</tspan></text>
-  <rect x="612" y="560" width="490" height="12" rx="6" fill="#1E293B"/>
-  <rect x="612" y="560" width="259.2" height="12" rx="6" fill="#64748B"/>
-  <text x="612" y="594" fill="#E2E8F0" font-size="13" font-weight="600">MLX + MTP Peak RAM / 48 GiB</text>
-  <text x="1102" y="594" text-anchor="end" fill="#22D3EE" font-size="13" font-weight="700">20.7 GB <tspan fill="#94A3B8" font-weight="500" font-size="11">(+8 GB RAM-only APC cap)</tspan></text>
-  <rect x="612" y="602" width="490" height="12" rx="6" fill="#1E293B"/>
-  <rect x="612" y="602" width="211.4" height="12" rx="6" fill="#22D3EE"/>
+  <rect x="36" y="186" width="350" height="256" rx="14" fill="#111A2E" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="58" y="218" fill="#F8FAFC" font-size="15.5" font-weight="700">Long Compression Wall Time</text>
+  <text x="58" y="238" fill="#94A3B8" font-size="11.5">12.5K in -&gt; 7.9K-9.5K out (*DFlash2 norm @7.9K)</text>
+  <text x="58" y="269" fill="#E2E8F0" font-size="12.5" font-weight="600">MLX + MTP</text>
+  <text x="364" y="269" text-anchor="end" fill="#10B981" font-size="12.5" font-weight="700">321.4s <tspan fill="#94A3B8" font-weight="500" font-size="10.8">(-26% vs GGUF)</tspan></text>
+  <rect x="58" y="277" width="306" height="11" rx="5.5" fill="#1E293B"/>
+  <rect x="58" y="277" width="129.4" height="11" rx="5.5" fill="#10B981"/>
+  <text x="58" y="310" fill="#E2E8F0" font-size="12.5" font-weight="600">MLX + DFlash2</text>
+  <text x="364" y="310" text-anchor="end" fill="#A855F7" font-size="12.5" font-weight="700">354.9s* <tspan fill="#94A3B8" font-weight="500" font-size="10.8">(+10.4% norm)</tspan></text>
+  <rect x="58" y="318" width="306" height="11" rx="5.5" fill="#1E293B"/>
+  <rect x="58" y="318" width="142.9" height="11" rx="5.5" fill="#A855F7"/>
+  <text x="58" y="351" fill="#E2E8F0" font-size="12.5" font-weight="600">GGUF + MTP</text>
+  <text x="364" y="351" text-anchor="end" fill="#60A5FA" font-size="12.5" font-weight="700">434.9s <tspan fill="#94A3B8" font-weight="500" font-size="10.8">(llama.cpp)</tspan></text>
+  <rect x="58" y="359" width="306" height="11" rx="5.5" fill="#1E293B"/>
+  <rect x="58" y="359" width="175.1" height="11" rx="5.5" fill="#60A5FA"/>
+  <text x="58" y="392" fill="#E2E8F0" font-size="12.5" font-weight="600">GGUF + DFlash2</text>
+  <text x="364" y="392" text-anchor="end" fill="#F97316" font-size="12.5" font-weight="700">716.0s <tspan fill="#94A3B8" font-weight="500" font-size="10.8">(2.23x slower)</tspan></text>
+  <rect x="58" y="400" width="306" height="11" rx="5.5" fill="#1E293B"/>
+  <rect x="58" y="400" width="288.3" height="11" rx="5.5" fill="#F97316"/>
+  <rect x="406" y="186" width="350" height="256" rx="14" fill="#111A2E" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="428" y="218" fill="#F8FAFC" font-size="15.5" font-weight="700">Long-Context Prefill Speed</text>
+  <text x="428" y="238" fill="#94A3B8" font-size="11.5">12,545 prompt tokens, cold cache (higher is better)</text>
+  <text x="428" y="269" fill="#E2E8F0" font-size="12.5" font-weight="600">MLX + MTP</text>
+  <text x="734" y="269" text-anchor="end" fill="#22D3EE" font-size="12.5" font-weight="700">429.9 tok/s <tspan fill="#94A3B8" font-weight="500" font-size="10.8">(29.2s · 1.91x)</tspan></text>
+  <rect x="428" y="277" width="306" height="11" rx="5.5" fill="#1E293B"/>
+  <rect x="428" y="277" width="274.1" height="11" rx="5.5" fill="#22D3EE"/>
+  <text x="428" y="310" fill="#E2E8F0" font-size="12.5" font-weight="600">MLX + DFlash2</text>
+  <text x="734" y="310" text-anchor="end" fill="#A855F7" font-size="12.5" font-weight="700">361.0 tok/s <tspan fill="#94A3B8" font-weight="500" font-size="10.8">(34.7s · -16%)</tspan></text>
+  <rect x="428" y="318" width="306" height="11" rx="5.5" fill="#1E293B"/>
+  <rect x="428" y="318" width="230.2" height="11" rx="5.5" fill="#A855F7"/>
+  <text x="428" y="351" fill="#E2E8F0" font-size="12.5" font-weight="600">GGUF + DFlash2</text>
+  <text x="734" y="351" text-anchor="end" fill="#F97316" font-size="12.5" font-weight="700">229.4 tok/s <tspan fill="#94A3B8" font-weight="500" font-size="10.8">(54.7s)</tspan></text>
+  <rect x="428" y="359" width="306" height="11" rx="5.5" fill="#1E293B"/>
+  <rect x="428" y="359" width="146.2" height="11" rx="5.5" fill="#F97316"/>
+  <text x="428" y="392" fill="#E2E8F0" font-size="12.5" font-weight="600">GGUF + MTP</text>
+  <text x="734" y="392" text-anchor="end" fill="#60A5FA" font-size="12.5" font-weight="700">224.6 tok/s <tspan fill="#94A3B8" font-weight="500" font-size="10.8">(55.8s)</tspan></text>
+  <rect x="428" y="400" width="306" height="11" rx="5.5" fill="#1E293B"/>
+  <rect x="428" y="400" width="143.2" height="11" rx="5.5" fill="#60A5FA"/>
+  <rect x="776" y="186" width="348" height="256" rx="14" fill="#111A2E" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="798" y="218" fill="#F8FAFC" font-size="15.5" font-weight="700">Long-Context Decode Speed</text>
+  <text x="798" y="238" fill="#94A3B8" font-size="11.5">Sustained synthesis throughput (higher is better)</text>
+  <text x="798" y="269" fill="#E2E8F0" font-size="12.5" font-weight="600">MLX + MTP</text>
+  <text x="1102" y="269" text-anchor="end" fill="#10B981" font-size="12.5" font-weight="700">27.09 tok/s <tspan fill="#94A3B8" font-weight="500" font-size="10.8">(3.60 tok/rd)</tspan></text>
+  <rect x="798" y="277" width="304" height="11" rx="5.5" fill="#1E293B"/>
+  <rect x="798" y="277" width="257.4" height="11" rx="5.5" fill="#10B981"/>
+  <text x="798" y="310" fill="#E2E8F0" font-size="12.5" font-weight="600">MLX + DFlash2</text>
+  <text x="1102" y="310" text-anchor="end" fill="#A855F7" font-size="12.5" font-weight="700">24.70 tok/s <tspan fill="#94A3B8" font-weight="500" font-size="10.8">(5.65 tok/rd)</tspan></text>
+  <rect x="798" y="318" width="304" height="11" rx="5.5" fill="#1E293B"/>
+  <rect x="798" y="318" width="234.7" height="11" rx="5.5" fill="#A855F7"/>
+  <text x="798" y="351" fill="#E2E8F0" font-size="12.5" font-weight="600">GGUF + MTP</text>
+  <text x="1102" y="351" text-anchor="end" fill="#60A5FA" font-size="12.5" font-weight="700">24.68 tok/s <tspan fill="#94A3B8" font-weight="500" font-size="10.8">(depth 3)</tspan></text>
+  <rect x="798" y="359" width="304" height="11" rx="5.5" fill="#1E293B"/>
+  <rect x="798" y="359" width="234.5" height="11" rx="5.5" fill="#60A5FA"/>
+  <text x="798" y="392" fill="#E2E8F0" font-size="12.5" font-weight="600">GGUF + DFlash2</text>
+  <text x="1102" y="392" text-anchor="end" fill="#F97316" font-size="12.5" font-weight="700">14.43 tok/s <tspan fill="#94A3B8" font-weight="500" font-size="10.8">(collapsed)</tspan></text>
+  <rect x="798" y="400" width="304" height="11" rx="5.5" fill="#1E293B"/>
+  <rect x="798" y="400" width="137.1" height="11" rx="5.5" fill="#F97316"/>
+  <rect x="36" y="462" width="534" height="256" rx="14" fill="#111A2E" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="58" y="494" fill="#F8FAFC" font-size="15.5" font-weight="700">Short Handoffs (n=5 paired) &amp; MLX DFlash2 Checks</text>
+  <text x="58" y="514" fill="#94A3B8" font-size="11.5">984-1,688 in -&gt; ~120 out · MLX prefill wins end-to-end despite faster DFlash2 short decode</text>
+  <text x="58" y="545" fill="#E2E8F0" font-size="12.5" font-weight="600">MLX 4-bit + MTP</text>
+  <text x="548" y="545" text-anchor="end" fill="#10B981" font-size="12.5" font-weight="700">8.76s <tspan fill="#94A3B8" font-weight="500" font-size="10.8">(18.9 tok/s dec · -22.1%)</tspan></text>
+  <rect x="58" y="553" width="490" height="11" rx="5.5" fill="#1E293B"/>
+  <rect x="58" y="553" width="306.5" height="11" rx="5.5" fill="#10B981"/>
+  <text x="58" y="586" fill="#E2E8F0" font-size="12.5" font-weight="600">llama.cpp GGUF + DFlash2</text>
+  <text x="548" y="586" text-anchor="end" fill="#F97316" font-size="12.5" font-weight="700">10.65s <tspan fill="#94A3B8" font-weight="500" font-size="10.8">(25.7 tok/s dec · -13.1%)</tspan></text>
+  <rect x="58" y="594" width="490" height="11" rx="5.5" fill="#1E293B"/>
+  <rect x="58" y="594" width="372.8" height="11" rx="5.5" fill="#F97316"/>
+  <text x="58" y="627" fill="#E2E8F0" font-size="12.5" font-weight="600">llama.cpp GGUF + MTP</text>
+  <text x="548" y="627" text-anchor="end" fill="#60A5FA" font-size="12.5" font-weight="700">11.78s <tspan fill="#94A3B8" font-weight="500" font-size="10.8">(20.7 tok/s dec · baseline)</tspan></text>
+  <rect x="58" y="635" width="490" height="11" rx="5.5" fill="#1E293B"/>
+  <rect x="58" y="635" width="412.2" height="11" rx="5.5" fill="#60A5FA"/>
+  <line x1="58" y1="664" x2="548" y2="664" stroke="#1E293B" stroke-width="1"/>
+  <text x="58" y="683" fill="#94A3B8" font-size="11">MLX + DFlash2 512t code: 23.48 tok/s (T=0, 3.74 tok/rd) · 23.28 tok/s (T=0.6, 4.38 tok/rd)</text>
+  <text x="58" y="701" fill="#94A3B8" font-size="11">MLX + DFlash2 WebP vision: 28.13 tok/s (83.3% acc, 1.34s) · 251.9s raw @ 5,364 out</text>
+  <rect x="590" y="462" width="534" height="256" rx="14" fill="#111A2E" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="612" y="494" fill="#F8FAFC" font-size="15.5" font-weight="700">Why MLX + DFlash2 Trailed &amp; Baseline MTP Lift</text>
+  <text x="612" y="514" fill="#94A3B8" font-size="11.5">MLX per-round latency &amp; memory overhead vs. llama.cpp native MTP speedup</text>
+  <text x="612" y="545" fill="#E2E8F0" font-size="12.5" font-weight="600">MLX + MTP Round Latency</text>
+  <text x="1102" y="545" text-anchor="end" fill="#10B981" font-size="12.5" font-weight="700">132.8 ms/rd <tspan fill="#94A3B8" font-weight="500" font-size="10.8">(3.60 tok/rd · 20.7 GB RAM)</tspan></text>
+  <rect x="612" y="553" width="490" height="11" rx="5.5" fill="#1E293B"/>
+  <rect x="612" y="553" width="250.3" height="11" rx="5.5" fill="#10B981"/>
+  <text x="612" y="586" fill="#E2E8F0" font-size="12.5" font-weight="600">MLX + DFlash2 Round Latency</text>
+  <text x="1102" y="586" text-anchor="end" fill="#A855F7" font-size="12.5" font-weight="700">228.8 ms/rd <tspan fill="#94A3B8" font-weight="500" font-size="10.8">(5.65 tok/rd · 1.72x · 24.5 GB)</tspan></text>
+  <rect x="612" y="594" width="490" height="11" rx="5.5" fill="#1E293B"/>
+  <rect x="612" y="594" width="431.3" height="11" rx="5.5" fill="#A855F7"/>
+  <text x="612" y="627" fill="#E2E8F0" font-size="12.5" font-weight="600">GGUF + Native MTP (short)</text>
+  <text x="1102" y="627" text-anchor="end" fill="#60A5FA" font-size="12.5" font-weight="700">23.16 tok/s <tspan fill="#94A3B8" font-weight="500" font-size="10.8">(+56.4% vs plain · 61% acc)</tspan></text>
+  <rect x="612" y="635" width="490" height="11" rx="5.5" fill="#1E293B"/>
+  <rect x="612" y="635" width="405.3" height="11" rx="5.5" fill="#60A5FA"/>
+  <text x="612" y="668" fill="#E2E8F0" font-size="12.5" font-weight="600">Plain GGUF (no spec decode)</text>
+  <text x="1102" y="668" text-anchor="end" fill="#64748B" font-size="12.5" font-weight="700">14.81 tok/s <tspan fill="#94A3B8" font-weight="500" font-size="10.8">(baseline · no speculative head)</tspan></text>
+  <rect x="612" y="676" width="490" height="11" rx="5.5" fill="#1E293B"/>
+  <rect x="612" y="676" width="259.2" height="11" rx="5.5" fill="#64748B"/>
 
   <!-- Footer -->
-  <text x="36" y="672" fill="#64748B" font-size="11.5">Stack: mlx-vlm 0.8.1 · mlx 0.32.5 · llama.cpp b11671 · Warm weights, empty prompt cache, factual recall + tool-call + WebP vision verified</text>
-  <text x="1124" y="672" text-anchor="end" fill="#64748B" font-size="11.5">Length-normalized MLX vs GGUF+MTP: -13.9%</text>
+  <text x="36" y="746" fill="#64748B" font-size="11.2">Stack: mlx-vlm 0.8.1 · mlx 0.32.5 · incoai/Qwen3.8-27B-DFlash2 (BF16) · llama.cpp b11671 · Cold cache, factual + vision verified</text>
+  <text x="1124" y="746" text-anchor="end" fill="#64748B" font-size="11.2">*MLX+DFlash2 norm @7.9K out (413s @9.4K vs 374s MTP)</text>
 </svg>

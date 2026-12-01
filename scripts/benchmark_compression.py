@@ -83,11 +83,13 @@ def call_completion(
     max_tokens: int,
     temperature: float,
     timeout: int,
+    top_p: float | None = None,
+    top_k: int | None = None,
 ) -> tuple[dict, float]:
     headers = {"Content-Type": "application/json"}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
-    payload = {
+    payload: dict[str, object] = {
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
         "temperature": temperature,
@@ -95,6 +97,10 @@ def call_completion(
         "cache_prompt": False,
         "chat_template_kwargs": {"enable_thinking": False},
     }
+    if top_p is not None:
+        payload["top_p"] = top_p
+    if top_k is not None:
+        payload["top_k"] = top_k
     req = urllib.request.Request(
         f"{base_url.rstrip('/')}/v1/chat/completions",
         data=json.dumps(payload).encode("utf-8"),
@@ -114,6 +120,9 @@ def run_long_compression(
     model: str,
     max_tokens: int,
     timeout: int,
+    temperature: float = 0.0,
+    top_p: float | None = None,
+    top_k: int | None = None,
 ) -> dict:
     with gzip.open(fixture_path, "rt", encoding="utf-8") as fh:
         fixture = json.load(fh)
@@ -130,8 +139,10 @@ def run_long_compression(
         model=model,
         prompt=prompt,
         max_tokens=max_tokens,
-        temperature=0.0,
+        temperature=temperature,
         timeout=timeout,
+        top_p=top_p,
+        top_k=top_k,
     )
     choice = resp["choices"][0]
     text = choice["message"].get("content") or ""
@@ -199,6 +210,9 @@ def main() -> int:
     parser.add_argument("--mode", choices=["long", "short", "all"], default="long")
     parser.add_argument("--fixture", type=Path, default=default_fixture)
     parser.add_argument("--max-tokens", type=int, default=12000)
+    parser.add_argument("--temperature", type=float, default=0.0, help="Long-compression sampling temperature (default: 0.0 greedy)")
+    parser.add_argument("--top-p", type=float, default=None, help="Optional top_p for long-compression sampling")
+    parser.add_argument("--top-k", type=int, default=None, help="Optional top_k for long-compression sampling")
     parser.add_argument("--timeout", type=int, default=1200)
     parser.add_argument("--api-key", default=None)
     parser.add_argument("--api-key-env", default="LOCAL_LLM_API_KEY")
@@ -211,7 +225,15 @@ def main() -> int:
 
     if args.mode in ("long", "all"):
         report["long_context_compression"] = run_long_compression(
-            args.fixture, args.base_url, api_key, args.model, args.max_tokens, args.timeout
+            args.fixture,
+            args.base_url,
+            api_key,
+            args.model,
+            args.max_tokens,
+            args.timeout,
+            temperature=args.temperature,
+            top_p=args.top_p,
+            top_k=args.top_k,
         )
     if args.mode in ("short", "all"):
         report["short_handoffs"] = run_short_handoffs(args.base_url, api_key, args.model, args.timeout)
